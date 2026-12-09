@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta de Contacto Digital</title>
+  <style>
+    :root {
+      --bg-page: #121216;
+      --panel-bg: #1c1d24;
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.78);
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius-card: 28px;
+      --radius-btn: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #231920 0%, #101014 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      line-height: 1.45;
+    }
+
+    body.modo-editor-activo {
+      justify-content: flex-start;
+      padding: 24px 14px 48px;
+    }
+
+    /* Contenedor principal */
+    .contenedor-app {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    body.modo-editor-activo .contenedor-app {
+      max-width: 960px;
+    }
+
+    .layout-editor {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 840px) {
+      .layout-editor {
+        grid-template-columns: 1.15fr 400px;
+      }
+      .columna-vista-previa {
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    /* ==============================
+       TARJETA DE CONTACTO (VISUAL)
+       ============================== */
+    .tarjeta {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      background: linear-gradient(155deg, #8e1529 0%, #c94b19 48%, #e89b2d 100%);
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+    }
+
+    .tarjeta-capa-oscura {
+      position: relative;
+      width: 100%;
+      padding: 32px 22px 26px;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 10, 14, 0.42) 0%,
+        rgba(12, 10, 14, 0.62) 55%,
+        rgba(12, 10, 14, 0.82) 100%
+      );
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      overflow: hidden;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tarjeta-nombre {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .tarjeta-frase {
+      font-size: 0.98rem;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 12px;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .tarjeta-telefono {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .lista-botones {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn-tarjeta {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 16px;
+      border-radius: var(--radius-btn);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-align: center;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .btn-tarjeta:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .btn-tarjeta:active {
+      transform: scale(0.98);
+    }
+
+    .btn-destacado {
+      background: #ffffff;
+      color: #16161a;
+      border-color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-destacado:hover {
+      background: #f3f4f6;
+      color: #111111;
+    }
+
+    .btn-whatsapp {
+      background: rgba(37, 211, 102, 0.24);
+      border-color: rgba(37, 211, 102, 0.55);
+    }
+
+    .btn-whatsapp:hover {
+      background: rgba(37, 211, 102, 0.36);
+    }
+
+    .btn-musica {
+      background: rgba(245, 158, 11, 0.26);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .btn-musica:hover {
+      background: rgba(245, 158, 11, 0.38);
+    }
+
+    .btn-musica.reproduciendo {
+      background: rgba(245, 158, 11, 0.48);
+      border-color: #fde68a;
+    }
+
+    .separador-tarjeta {
+      width: 100%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 4px 0;
+    }
+
+    .btn-discreto {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-discreto:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* ==============================
+       PANEL EDITOR (?editar=1)
+       ============================== */
+    .panel-editor {
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-editor h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .panel-editor .subtitulo {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .seccion-editor {
+      border-top: 1px solid var(--panel-border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .seccion-editor h2 {
+      font-size: 1.02rem;
+      margin-bottom: 12px;
+      color: #fde68a;
+    }
+
+    .campo {
+      margin-bottom: 13px;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .campo input[type="text"],
+    .campo input[type="tel"],
+    .campo input[type="email"],
+    .campo input[type="url"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .campo input:focus {
+      border-color: var(--accent);
+    }
+
+    .ayuda-campo {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .fila-archivo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .btn-subir {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-subir:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secundario {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secundario:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-primario {
+      width: 100%;
+      background: var(--accent);
+      color: #111111;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primario:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Lista editable de enlaces */
+    .lista-enlaces-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .item-enlace {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-enlace-campos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 500px) {
+      .item-enlace-campos {
+        grid-template-columns: 0.8fr 1.2fr;
+      }
+    }
+
+    .item-enlace input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-size: 0.88rem;
+    }
+
+    .item-enlace-controles {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .btn-mini {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-mini.peligro {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Caja QR y resultado */
+    .caja-qr {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    #canvasQR {
+      width: 230px;
+      height: 230px;
+      max-width: 100%;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 6px;
+      display: none;
+    }
+
+    .enlace-generado-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+      color: #e5e7eb;
+      word-break: break-all;
+      text-align: left;
+    }
+
+    .alerta-nfc {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      text-align: left;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .alerta-nfc.aviso {
+      display: block;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .alerta-nfc.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+    }
+
+    .acciones-qr {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .acciones-qr {
+        grid-template-columns: 1fr 1fr;
+      }
+      .acciones-qr .ancho-completo {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .check-corto {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .check-corto input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .etiqueta-preview {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* Toast de confirmación */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 9999;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor-app" id="contenedorApp">
+    <!-- En modo visualización solo se muestra .tarjeta.
+         En modo editor (?editar=1) se muestra el formulario + vista previa. -->
+    <div class="layout-editor" id="layoutEditor">
+      <!-- PANEL EDITOR (oculto por defecto; solo visible con ?editar=1) -->
+      <section class="panel-editor oculto" id="panelEditor" aria-label="Editor de tarjeta">
+        <h1>Editor de mi Tarjeta Digital</h1>
+        <p class="subtitulo">
+          Personaliza tus datos y genera tu código QR listo para imprimir o grabar en tu etiqueta NFC. Quien escanee tu QR nunca verá este editor.
+        </p>
+
+        <div class="campo">
+          <label for="inNombre">Nombre completo</label>
+          <input type="text" id="inNombre" placeholder="Ej. Adru" />
+        </div>
+
+        <div class="campo">
+          <label for="inTelefono">Número de teléfono / celular (con código de país)</label>
+          <input type="tel" id="inTelefono" placeholder="Ej. +57 300 123 4567" />
+          <p class="ayuda-campo">Se usa para el botón Llamar, Guardar contacto y WhatsApp automáticamente.</p>
+        </div>
+
+        <div class="campo">
+          <label for="inFrase">Frase corta o descripción</label>
+          <input type="text" id="inFrase" placeholder="Ej. ¡Qué más pues! Aquí tienes mi contacto" />
+        </div>
+
+        <div class="campo">
+          <label for="inCorreo">Correo electrónico (opcional)</label>
+          <input type="email" id="inCorreo" placeholder="Ej. correo@ejemplo.com" />
+        </div>
+
+        <!-- AVATAR -->
+        <div class="seccion-editor">
+          <h2>Avatar circular</h2>
+          <div class="campo">
+            <label for="inAvatarTexto">Inicial o iniciales (si no usas foto)</label>
+            <input type="text" id="inAvatarTexto" maxlength="3" placeholder="Ej. A" />
+          </div>
+          <div class="campo">
+            <label for="inAvatarUrl">Foto de perfil (nombre del archivo en GitHub o URL)</label>
+            <input type="text" id="inAvatarUrl" placeholder="Ej. foto.jpg o https://..." />
+            <div class="fila-archivo">
+              <label class="btn-subir">
+                📷 Probar foto desde galería
+                <input type="file" id="fileAvatar" accept="image/jpeg,image/png,image/webp" class="oculto" />
+              </label>
+              <button type="button" class="btn-mini" id="btnQuitarAvatar">Quitar foto</button>
+            </div>
+            <p class="ayuda-campo">La foto elegida de tu galería se ve al instante aquí; para que la vean los demás, súbela a tu repositorio (ej. <strong>foto.jpg</strong>) y escribe ese nombre arriba.</p>
+          </div>
+        </div>
+
+        <!-- IMAGEN DE FONDO -->
+        <div class="seccion-editor">
+          <h2>Imagen de fondo</h2>
+          <div class="campo">
+            <label for="inFondoUrl">Nombre del archivo en GitHub o URL de la imagen</label>
+            <input type="text" id="inFondoUrl" placeholder="Ej. fondo.jpg o https://..." />
+            <div class="fila-archivo">
+              <label class="btn-subir">
+                🖼️ Subir imagen de fondo (JPG / PNG)
+                <input type="file" id="fileFondo" accept="image/jpeg,image/png" class="oculto" />
+              </label>
+              <button type="button" class="btn-mini" id="btnQuitarFondo">Usar degradado</button>
+            </div>
+            <p class="ayuda-campo">Vista previa inmediata. Para tu tarjeta publicada, sube <strong>fondo.jpg</strong> a GitHub y escribe <strong>fondo.jpg</strong> en el campo de arriba.</p>
+          </div>
+        </div>
+
+        <!-- CANCIÓN / AUDIO -->
+        <div class="seccion-editor">
+          <h2>Mi canción / audio</h2>
+          <div class="campo">
+            <label for="inAudioUrl">Nombre del archivo en GitHub o URL (MP4 o MP3)</label>
+            <input type="text" id="inAudioUrl" placeholder="Ej. cancion.mp4 o cancion.mp3" />
+            <div class="fila-archivo">
+              <label class="btn-subir">
+                🎵 Subir canción (MP4 / MP3)
+                <input type="file" id="fileAudio" accept="video/mp4,audio/mp4,audio/mpeg,audio/mp3" class="oculto" />
+              </label>
+              <button type="button" class="btn-mini" id="btnQuitarAudio">Quitar canción</button>
+            </div>
+            <p class="ayuda-campo">Si lo dejas vacío, el botón de música no aparece en la tarjeta. Para publicarla, sube <strong>cancion.mp4</strong> a GitHub y escribe ese nombre arriba.</p>
+          </div>
+        </div>
+
+        <!-- BOTONES DE ENLACES -->
+        <div class="seccion-editor">
+          <h2>Botones de redes y enlaces</h2>
+          <p class="ayuda-campo" style="margin-bottom: 10px;">
+            WhatsApp se genera solo con tu número. Aquí puedes editar, ordenar, quitar o agregar tus redes.
+          </p>
+          <div class="lista-enlaces-editor" id="listaEnlacesEditor"></div>
+          <button type="button" class="btn-secundario" id="btnAgregarEnlace">＋ Agregar enlace</button>
+        </div>
+
+        <!-- GENERAR QR -->
+        <div class="seccion-editor">
+          <h2>Generar código QR y enlace</h2>
+
+          <label class="check-corto">
+            <input type="checkbox" id="chkEnlaceCorto" />
+            <span>
+              <strong>Usar enlace corto (sin datos en la URL)</strong> — Ideal para etiquetas NFC NTAG213. Usa los datos guardados en <code>CONFIG</code> dentro de <code>index.html</code>.
+            </span>
+          </label>
+
+          <button type="button" class="btn-primario" id="btnGenerarQR">
+            ⚡ Generar nuevo código QR
+          </button>
+
+          <div class="caja-qr" id="cajaQR">
+            <canvas id="canvasQR" width="1024" height="1024"></canvas>
+            <p id="estadoQR" class="ayuda-campo">Pulsa "Generar nuevo código QR" para crear tu QR listo para imprimir.</p>
+            <div id="alertaNFC" class="alerta-nfc"></div>
+            <div id="enlaceGeneradoBox" class="enlace-generado-box oculto"></div>
+
+            <div class="acciones-qr oculto" id="accionesQR">
+              <button type="button" class="btn-primario ancho-completo" id="btnDescargarQR">
+                ⬇️ Descargar QR en PNG (1024×1024)
+              </button>
+              <button type="button" class="btn-secundario" id="btnCopiarEnlaceEditor">
+                🔗 Copiar enlace
+              </button>
+              <button type="button" class="btn-secundario" id="btnProbarTarjeta">
+                👁️ Probar mi tarjeta
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DE LA TARJETA (única visible en modo tarjeta; vista previa en modo editor) -->
+      <div class="columna-vista-previa" id="columnaTarjeta">
+        <p class="etiqueta-preview oculto" id="etiquetaPreview">Vista previa en tiempo real</p>
+
+        <main class="tarjeta" id="tarjetaVisual" aria-label="Tarjeta de contacto">
+          <div class="tarjeta-capa-oscura">
+            <div class="avatar" id="vistaAvatar" aria-hidden="true">A</div>
+            <h1 class="tarjeta-nombre" id="vistaNombre">Adru</h1>
+            <p class="tarjeta-frase" id="vistaFrase">¡Qué más pues! Aquí tienes mi contacto</p>
+            <div class="tarjeta-telefono" id="vistaTelefono">📞 +57 300 123 4567</div>
+
+            <div class="lista-botones" id="vistaBotones"></div>
+
+            <button type="button" class="btn-discreto" id="btnCompartirTarjeta">
+              🔗 Copiar enlace de mi tarjeta
+            </button>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reproductor oculto (soporta MP4 y MP3 en Android y iPhone al tocar el botón) -->
+  <video id="reproductorAudio" playsinline preload="metadata" style="display: none;"></video>
+
+  <!-- Toast de avisos -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Librería QR por CDN (si falla, el código muestra el enlace en texto como respaldo) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN POR DEFECTO (MODO DATOS FIJOS PARA ENLACE CORTO)
+       =========================================================================
+       Si abres la tarjeta sin datos en la URL, se mostrarán estos valores.
+       Puedes editar este bloque a mano y subir index.html a GitHub para tener
+       un enlace súper corto (ideal para etiquetas NFC NTAG213).
+       ========================================================================= */
+    const CONFIG = {
+      nombre: "Adru",
+      telefono: "[ESCRIBE AQUÍ TU NÚMERO, ej. +57 300 123 4567]",
+      frase: "¡Qué más pues! Aquí tienes mi contacto",
+      correo: "",
+      avatarTexto: "A",
+      avatarUrl: "",      // Ej: "foto.jpg" si subes tu foto al repositorio
+      fondoUrl: "",       // Ej: "fondo.jpg" si subes tu imagen de fondo al repositorio
+      audioUrl: "",       // Ej: "cancion.mp4" o "cancion.mp3" si la subes al repositorio
+      enlaces: [
+        { texto: "Instagram", url: "https://instagram.com/" },
+        { texto: "TikTok", url: "https://tiktok.com/" },
+        { texto: "Facebook", url: "https://facebook.com/" },
+        { texto: "YouTube", url: "https://youtube.com/" },
+        { texto: "Mi página web", url: "https://ejemplo.com" }
+      ]
+    };
+
+    /* =========================================================================
+       NOTA IMPORTANTE SOBRE ETIQUETAS NFC NTAG213 Y LONGITUD DEL ENLACE:
+       -------------------------------------------------------------------------
+       Una etiqueta NFC común (chip NTAG213) tiene muy poca memoria: solo caben
+       alrededor de 130 caracteres útiles en un enlace web.
+       Si guardas todos tus datos codificados dentro de la URL (después de #),
+       la dirección puede pasar fácilmente de 200 o 400 caracteres y NO cabrá
+       en la etiqueta NFC (aunque sí funcionará en un código QR).
+       Solución: edita el objeto CONFIG de arriba en index.html, súbelo a GitHub
+       y usa tu enlace corto (por ejemplo: https://usuario.github.io/tarjeta/).
+       Ese enlace corto cabe perfecto en cualquier etiqueta NFC NTAG213 y además
+       si cambias tus datos después en CONFIG, no tendrás que volver a grabar
+       la etiqueta ni reimprimir el QR.
+       ========================================================================= */
+
+    const LIMITE_NFC_NTAG213 = 130;
+    const CLAVE_STORAGE = "tarjeta_digital_editor_v1";
+
+    // Detectar si estamos en modo editor (?editar=1)
+    const paramsUrl = new URLSearchParams(window.location.search);
+    const esModoEditor = paramsUrl.get("editar") === "1";
+
+    // Estado actual de la tarjeta y vistas previas locales (no van en la URL)
+    let datosActuales = clonarObjeto(CONFIG);
+    let previewLocalFondo = "";
+    let previewLocalAvatar = "";
+    let previewLocalAudio = "";
+    let ultimoEnlaceGenerado = "";
+
+    // Elementos del DOM
+    const panelEditor = document.getElementById("panelEditor");
+    const etiquetaPreview = document.getElementById("etiquetaPreview");
+    const layoutEditor = document.getElementById("layoutEditor");
+    const tarjetaVisual = document.getElementById("tarjetaVisual");
+    const vistaAvatar = document.getElementById("vistaAvatar");
+    const vistaNombre = document.getElementById("vistaNombre");
+    const vistaFrase = document.getElementById("vistaFrase");
+    const vistaTelefono = document.getElementById("vistaTelefono");
+    const vistaBotones = document.getElementById("vistaBotones");
+    const btnCompartirTarjeta = document.getElementById("btnCompartirTarjeta");
+    const reproductorAudio = document.getElementById("reproductorAudio");
+    const toastEl = document.getElementById("toast");
+
+    // Campos del editor
+    const inNombre = document.getElementById("inNombre");
+    const inTelefono = document.getElementById("inTelefono");
+    const inFrase = document.getElementById("inFrase");
+    const inCorreo = document.getElementById("inCorreo");
+    const inAvatarTexto = document.getElementById("inAvatarTexto");
+    const inAvatarUrl = document.getElementById("inAvatarUrl");
+    const inFondoUrl = document.getElementById("inFondoUrl");
+    const inAudioUrl = document.getElementById("inAudioUrl");
+    const fileAvatar = document.getElementById("fileAvatar");
+    const fileFondo = document.getElementById("fileFondo");
+    const fileAudio = document.getElementById("fileAudio");
+    const btnQuitarAvatar = document.getElementById("btnQuitarAvatar");
+    const btnQuitarFondo = document.getElementById("btnQuitarFondo");
+    const btnQuitarAudio = document.getElementById("btnQuitarAudio");
+    const listaEnlacesEditor = document.getElementById("listaEnlacesEditor");
+    const btnAgregarEnlace = document.getElementById("btnAgregarEnlace");
+    const chkEnlaceCorto = document.getElementById("chkEnlaceCorto");
+    const btnGenerarQR = document.getElementById("btnGenerarQR");
+    const canvasQR = document.getElementById("canvasQR");
+    const estadoQR = document.getElementById("estadoQR");
+    const alertaNFC = document.getElementById("alertaNFC");
+    const enlaceGeneradoBox = document.getElementById("enlaceGeneradoBox");
+    const accionesQR = document.getElementById("accionesQR");
+    const btnDescargarQR = document.getElementById("btnDescargarQR");
+    const btnCopiarEnlaceEditor = document.getElementById("btnCopiarEnlaceEditor");
+    const btnProbarTarjeta = document.getElementById("btnProbarTarjeta");
+
+    // ==============================
+    // UTILIDADES
+    // ==============================
+    function clonarObjeto(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let temporizadorToast = null;
+    function mostrarToast(mensaje) {
+      toastEl.textContent = mensaje;
+      toastEl.classList.add("visible");
+      clearTimeout(temporizadorToast);
+      temporizadorToast = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 2600);
+    }
+
+    function limpiarTelefonoTel(tel) {
+      return (tel || "").replace(/[^\d+]/g, "");
+    }
+
+    function limpiarTelefonoWhatsApp(tel) {
+      return (tel || "").replace(/\D/g, "");
+    }
+
+    function normalizarUrl(url) {
+      const limpia = (url || "").trim();
+      if (!limpia) return "";
+      if (/^(https?:\/\/|mailto:|tel:)/i.test(limpia)) return limpia;
+      return "https://" + limpia;
+    }
+
+    // Codificar y decodificar datos en Base64 seguro para URL (soporta tildes y emojis)
+    function codificarDatosUrl(datos) {
+      const compacto = {
+        n: datos.nombre || "",
+        t: datos.telefono || "",
+        f: datos.frase || "",
+        c: datos.correo || "",
+        a: datos.avatarTexto || "",
+        au: datos.avatarUrl || "",
+        bg: datos.fondoUrl || "",
+        s: datos.audioUrl || "",
+        l: (datos.enlaces || [])
+          .filter((item) => item.texto.trim() || item.url.trim())
+          .map((item) => [item.texto.trim(), item.url.trim()])
+      };
+
+      // Eliminar claves vacías para acortar el enlace
+      Object.keys(compacto).forEach((k) => {
+        if (compacto[k] === "" || (Array.isArray(compacto[k]) && compacto[k].length === 0)) {
+          delete compacto[k];
+        }
+      });
+
+      const json = JSON.stringify(compacto);
+      const bytes = new TextEncoder().encode(json);
+      let binario = "";
+      bytes.forEach((b) => {
+        binario += String.fromCharCode(b);
+      });
+      return btoa(binario).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodificarDatosUrl(codigo) {
+      let b64 = codigo.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const binario = atob(b64);
+      const bytes = Uint8Array.from(binario, (c) => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      const obj = JSON.parse(json);
+
+      return {
+        nombre: obj.n || "",
+        telefono: obj.t || "",
+        frase: obj.f || "",
+        correo: obj.c || "",
+        avatarTexto: obj.a || "",
+        avatarUrl: obj.au || "",
+        fondoUrl: obj.bg || "",
+        audioUrl: obj.s || "",
+        enlaces: Array.isArray(obj.l)
+          ? obj.l.map((par) => ({ texto: par[0] || "", url: par[1] || "" }))
+          : []
+      };
+    }
+
+    function obtenerUrlBaseLimpia() {
+      // Siempre apunta al modo visualización (sin ?editar=1 ni hash anterior)
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      return url.toString();
+    }
+
+    async function copiarAlPortapapeles(texto) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texto);
+        } else {
+          const aux = document.createElement("textarea");
+          aux.value = texto;
+          aux.style.position = "fixed";
+          aux.style.opacity = "0";
+          document.body.appendChild(aux);
+          aux.select();
+          document.execCommand("copy");
+          document.body.removeChild(aux);
+        }
+        mostrarToast("¡Enlace copiado!");
+      } catch (err) {
+        mostrarToast("No se pudo copiar automáticamente");
+      }
+    }
+
+    // ==============================
+    // GENERADOR DE VCARD (.vcf 3.0)
+    // ==============================
+    function escaparVCard(valor) {
+      return (valor || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/\n/g, "\\n")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,");
+    }
+
+    function descargarContactoVCF(datos) {
+      const nombre = (datos.nombre || "Contacto").trim();
+      const tel = limpiarTelefonoTel(datos.telefono);
+      const lineas = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "FN:" + escaparVCard(nombre),
+        "N:;" + escaparVCard(nombre) + ";;;"
+      ];
+
+      if (tel) {
+        lineas.push("TEL;TYPE=CELL:" + tel);
+      }
+      if (datos.correo && datos.correo.trim()) {
+        lineas.push("EMAIL;TYPE=INTERNET:" + escaparVCard(datos.correo.trim()));
+      }
+      if (datos.frase && datos.frase.trim()) {
+        lineas.push("NOTE:" + escaparVCard(datos.frase.trim()));
+      }
+      (datos.enlaces || []).forEach((item) => {
+        const url = normalizarUrl(item.url);
+        if (url) {
+          lineas.push("URL:" + url);
+        }
+      });
+      lineas.push("END:VCARD");
+
+      const contenido = lineas.join("\r\n");
+      const blob = new Blob([contenido], { type: "text/vcard;charset=utf-8" });
+      const urlBlob = URL.createObjectURL(blob);
+      const enlace = document.createElement("a");
+      const nombreArchivo = nombre
+        .toLowerCase()
+        .replace(/[^a-z0-9áéíóúñ]+/gi, "-")
+        .replace(/^-|-$/g, "") || "contacto";
+
+      enlace.href = urlBlob;
+      enlace.download = nombreArchivo + ".vcf";
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+      setTimeout(() => URL.revokeObjectURL(urlBlob), 1500);
+      mostrarToast("Descargando contacto (.vcf)...");
+    }
+
+    // ==============================
+    // RENDERIZADO DE LA TARJETA
+    // ==============================
+    function obtenerIconoRed(texto, url) {
+      const combo = (texto + " " + url).toLowerCase();
+      if (combo.includes("instagram")) return "📸";
+      if (combo.includes("tiktok")) return "🎬";
+      if (combo.includes("facebook")) return "📘";
+      if (combo.includes("youtube")) return "▶️";
+      if (combo.includes("spotify")) return "🎧";
+      if (combo.includes("x.com") || combo.includes("twitter")) return "✖️";
+      if (combo.includes("linkedin")) return "💼";
+      if (combo.includes("telegram")) return "✈️";
+      return "🌐";
+    }
+
+    function detenerAudio() {
+      reproductorAudio.pause();
+      reproductorAudio.currentTime = 0;
+    }
+
+    function renderizarTarjeta(datos) {
+      // Título de la pestaña
+      document.title = datos.nombre ? datos.nombre + " — Tarjeta de Contacto" : "Tarjeta de Contacto";
+
+      // Fondo de la tarjeta
+      const fondoEfectivo = previewLocalFondo || (datos.fondoUrl || "").trim();
+      if (fondoEfectivo) {
+        tarjetaVisual.style.backgroundImage = `url("${fondoEfectivo}")`;
+      } else {
+        tarjetaVisual.style.backgroundImage = "linear-gradient(155deg, #8e1529 0%, #c94b19 48%, #e89b2d 100%)";
+      }
+
+      // Avatar circular
+      const avatarEfectivo = previewLocalAvatar || (datos.avatarUrl || "").trim();
+      vistaAvatar.innerHTML = "";
+      if (avatarEfectivo) {
+        const img = document.createElement("img");
+        img.src = avatarEfectivo;
+        img.alt = datos.nombre || "Avatar";
+        img.onerror = () => {
+          vistaAvatar.textContent = (datos.avatarTexto || (datos.nombre ? datos.nombre[0] : "A")).toUpperCase();
+        };
+        vistaAvatar.appendChild(img);
+      } else {
+        const inicial = (datos.avatarTexto || (datos.nombre ? datos.nombre.trim()[0] : "A") || "A").toUpperCase();
+        vistaAvatar.textContent = inicial.slice(0, 3);
+      }
+
+      // Textos principales
+      vistaNombre.textContent = datos.nombre || "Sin nombre";
+      vistaFrase.textContent = datos.frase || "";
+      vistaFrase.classList.toggle("oculto", !(datos.frase && datos.frase.trim()));
+
+      const telMostrar = (datos.telefono || "").trim();
+      vistaTelefono.textContent = "📞 " + telMostrar;
+      vistaTelefono.classList.toggle("oculto", !telMostrar);
+
+      // Reconstruir botones de acción
+      vistaBotones.innerHTML = "";
+
+      const telLlamar = limpiarTelefonoTel(datos.telefono);
+      const telWa = limpiarTelefonoWhatsApp(datos.telefono);
+
+      // 1. Botón Guardar contacto (.vcf)
+      const btnGuardar = document.createElement("button");
+      btnGuardar.type = "button";
+      btnGuardar.className = "btn-tarjeta btn-destacado";
+      btnGuardar.textContent = "＋ Guardar contacto";
+      btnGuardar.addEventListener("click", () => descargarContactoVCF(datos));
+      vistaBotones.appendChild(btnGuardar);
+
+      // 2. Botón Llamar
+      if (telLlamar) {
+        const btnLlamar = document.createElement("a");
+        btnLlamar.className = "btn-tarjeta";
+        btnLlamar.href = "tel:" + telLlamar;
+        btnLlamar.textContent = "📞 Llamar";
+        vistaBotones.appendChild(btnLlamar);
+      }
+
+      // 3. Botón WhatsApp (generado automáticamente)
+      if (telWa) {
+        const btnWa = document.createElement("a");
+        btnWa.className = "btn-tarjeta btn-whatsapp";
+        btnWa.href = "https://wa.me/" + telWa;
+        btnWa.target = "_blank";
+        btnWa.rel = "noopener noreferrer";
+        btnWa.textContent = "💬 WhatsApp";
+        vistaBotones.appendChild(btnWa);
+      }
+
+      // 4. Botón de canción / audio (solo aparece si hay archivo configurado)
+      const audioEfectivo = previewLocalAudio || (datos.audioUrl || "").trim();
+      if (audioEfectivo) {
+        if (reproductorAudio.getAttribute("data-src-actual") !== audioEfectivo) {
+          detenerAudio();
+          reproductorAudio.src = audioEfectivo;
+          reproductorAudio.setAttribute("data-src-actual", audioEfectivo);
+        }
+
+        const btnMusica = document.createElement("button");
+        btnMusica.type = "button";
+        btnMusica.className = "btn-tarjeta btn-musica";
+        btnMusica.id = "btnMusicaTarjeta";
+        btnMusica.textContent = reproductorAudio.paused ? "▶ Escuchar mi canción" : "⏸ Pausar canción";
+        if (!reproductorAudio.paused) btnMusica.classList.add("reproduciendo");
+
+        btnMusica.addEventListener("click", () => {
+          if (reproductorAudio.paused) {
+            reproductorAudio.play()
+              .then(() => {
+                btnMusica.textContent = "⏸ Pausar canción";
+                btnMusica.classList.add("reproduciendo");
+              })
+              .catch(() => {
+                mostrarToast("No se pudo reproducir el archivo de audio");
+              });
+          } else {
+            reproductorAudio.pause();
+            btnMusica.textContent = "▶ Escuchar mi canción";
+            btnMusica.classList.remove("reproduciendo");
+          }
+        });
+
+        vistaBotones.appendChild(btnMusica);
+      } else {
+        detenerAudio();
+        reproductorAudio.removeAttribute("src");
+        reproductorAudio.removeAttribute("data-src-actual");
+      }
+
+      // 5. Enlaces editables (redes y web)
+      const enlacesValidos = (datos.enlaces || []).filter((item) => item.texto.trim() && item.url.trim());
+      if (enlacesValidos.length > 0) {
+        const sep = document.createElement("div");
+        sep.className = "separador-tarjeta";
+        vistaBotones.appendChild(sep);
+
+        enlacesValidos.forEach((item) => {
+          const a = document.createElement("a");
+          a.className = "btn-tarjeta";
+          a.href = normalizarUrl(item.url);
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = obtenerIconoRed(item.texto, item.url) + " " + item.texto.trim();
+          vistaBotones.appendChild(a);
+        });
+      }
+    }
+
+    reproductorAudio.addEventListener("ended", () => {
+      const btn = document.getElementById("btnMusicaTarjeta");
+      if (btn) {
+        btn.textContent = "▶ Escuchar mi canción";
+        btn.classList.remove("reproduciendo");
+      }
+    });
+
+    // Botón discreto "Copiar enlace" dentro de la tarjeta
+    btnCompartirTarjeta.addEventListener("click", () => {
+      const enlaceACopiar = esModoEditor
+        ? (ultimoEnlaceGenerado || construirEnlaceFinal())
+        : window.location.href;
+      copiarAlPortapapeles(enlaceACopiar);
+    });
+
+    // ==============================
+    // LÓGICA DEL MODO EDITOR
+    // ==============================
+    function guardarEnLocalStorage() {
+      try {
+        localStorage.setItem(CLAVE_STORAGE, JSON.stringify(datosActuales));
+      } catch (e) {
+        // Ignorar si el navegador bloquea almacenamiento local
+      }
+    }
+
+    function cargarDeLocalStorage() {
+      try {
+        const guardado = localStorage.getItem(CLAVE_STORAGE);
+        if (guardado) {
+          const parsed = JSON.parse(guardado);
+          return Object.assign(clonarObjeto(CONFIG), parsed);
+        }
+      } catch (e) {
+        // Ignorar si está corrupto o bloqueado
+      }
+      return clonarObjeto(CONFIG);
+    }
+
+    function llenarFormulario(datos) {
+      inNombre.value = datos.nombre || "";
+      inTelefono.value = datos.telefono || "";
+      inFrase.value = datos.frase || "";
+      inCorreo.value = datos.correo || "";
+      inAvatarTexto.value = datos.avatarTexto || "";
+      inAvatarUrl.value = datos.avatarUrl || "";
+      inFondoUrl.value = datos.fondoUrl || "";
+      inAudioUrl.value = datos.audioUrl || "";
+      renderizarListaEnlacesEditor();
+    }
+
+    function leerFormulario() {
+      datosActuales.nombre = inNombre.value;
+      datosActuales.telefono = inTelefono.value;
+      datosActuales.frase = inFrase.value;
+      datosActuales.correo = inCorreo.value;
+      datosActuales.avatarTexto = inAvatarTexto.value;
+      datosActuales.avatarUrl = inAvatarUrl.value.trim();
+      datosActuales.fondoUrl = inFondoUrl.value.trim();
+      datosActuales.audioUrl = inAudioUrl.value.trim();
+      guardarEnLocalStorage();
+      renderizarTarjeta(datosActuales);
+    }
+
+    function renderizarListaEnlacesEditor() {
+      listaEnlacesEditor.innerHTML = "";
+
+      datosActuales.enlaces.forEach((enlace, idx) => {
+        const fila = document.createElement("div");
+        fila.className = "item-enlace";
+
+        const campos = document.createElement("div");
+        campos.className = "item-enlace-campos";
+
+        const inputTexto = document.createElement("input");
+        inputTexto.type = "text";
+        inputTexto.placeholder = "Texto del botón (ej. Instagram)";
+        inputTexto.value = enlace.texto;
+        inputTexto.addEventListener("input", () => {
+          datosActuales.enlaces[idx].texto = inputTexto.value;
+          guardarEnLocalStorage();
+          renderizarTarjeta(datosActuales);
+        });
+
+        const inputUrl = document.createElement("input");
+        inputUrl.type = "url";
+        inputUrl.placeholder = "https://...";
+        inputUrl.value = enlace.url;
+        inputUrl.addEventListener("input", () => {
+          datosActuales.enlaces[idx].url = inputUrl.value;
+          guardarEnLocalStorage();
+          renderizarTarjeta(datosActuales);
+        });
+
+        campos.appendChild(inputTexto);
+        campos.appendChild(inputUrl);
+
+        const controles = document.createElement("div");
+        controles.className = "item-enlace-controles";
+
+        const btnSubir = document.createElement("button");
+        btnSubir.type = "button";
+        btnSubir.className = "btn-mini";
+        btnSubir.textContent = "↑";
+        btnSubir.title = "Subir";
+        btnSubir.disabled = idx === 0;
+        btnSubir.addEventListener("click", () => {
+          if (idx === 0) return;
+          const temp = datosActuales.enlaces[idx - 1];
+          datosActuales.enlaces[idx - 1] = datosActuales.enlaces[idx];
+          datosActuales.enlaces[idx] = temp;
+          guardarEnLocalStorage();
+          renderizarListaEnlacesEditor();
+          renderizarTarjeta(datosActuales);
+        });
+
+        const btnBajar = document.createElement("button");
+        btnBajar.type = "button";
+        btnBajar.className = "btn-mini";
+        btnBajar.textContent = "↓";
+        btnBajar.title = "Bajar";
+        btnBajar.disabled = idx === datosActuales.enlaces.length - 1;
+        btnBajar.addEventListener("click", () => {
+          if (idx === datosActuales.enlaces.length - 1) return;
+          const temp = datosActuales.enlaces[idx + 1];
+          datosActuales.enlaces[idx + 1] = datosActuales.enlaces[idx];
+          datosActuales.enlaces[idx] = temp;
+          guardarEnLocalStorage();
+          renderizarListaEnlacesEditor();
+          renderizarTarjeta(datosActuales);
+        });
+
+        const btnEliminar = document.createElement("button");
+        btnEliminar.type = "button";
+        btnEliminar.className = "btn-mini peligro";
+        btnEliminar.textContent = "✕ Quitar";
+        btnEliminar.addEventListener("click", () => {
+          datosActuales.enlaces.splice(idx, 1);
+          guardarEnLocalStorage();
+          renderizarListaEnlacesEditor();
+          renderizarTarjeta(datosActuales);
+        });
+
+        controles.appendChild(btnSubir);
+        controles.appendChild(btnBajar);
+        controles.appendChild(btnEliminar);
+
+        fila.appendChild(campos);
+        fila.appendChild(controles);
+        listaEnlacesEditor.appendChild(fila);
+      });
+    }
+
+    function construirEnlaceFinal() {
+      const base = obtenerUrlBaseLimpia();
+      if (chkEnlaceCorto.checked) {
+        return base;
+      }
+      const codigo = codificarDatosUrl(datosActuales);
+      return base + "#d=" + codigo;
+    }
+
+    function generarCodigoQR() {
+      leerFormulario();
+      const enlaceFinal = construirEnlaceFinal();
+      ultimoEnlaceGenerado = enlaceFinal;
+
+      enlaceGeneradoBox.textContent = enlaceFinal;
+      enlaceGeneradoBox.classList.remove("oculto");
+      accionesQR.classList.remove("oculto");
+
+      // Verificar longitud para etiquetas NFC NTAG213
+      const longitud = enlaceFinal.length;
+      if (longitud > LIMITE_NFC_NTAG213) {
+        alertaNFC.className = "alerta-nfc aviso";
+        alertaNFC.innerHTML =
+          `<strong>Aviso para NFC (${longitud} caracteres):</strong> Este enlace funciona muy bien en el código QR, pero es demasiado largo para una etiqueta NFC NTAG213 (límite aprox. ${LIMITE_NFC_NTAG213} caracteres).<br>Para usar NFC, edita el bloque <code>CONFIG</code> dentro de <code>index.html</code> y marca la casilla <strong>"Usar enlace corto"</strong>.`;
+      } else {
+        alertaNFC.className = "alerta-nfc ok";
+        alertaNFC.innerHTML =
+          `<strong>Perfecto para QR y NFC (${longitud} caracteres):</strong> Cabe sin problema en una etiqueta NFC NTAG213 y en tu sticker QR.`;
+      }
+
+      // Generar el QR en alta resolución (1024x1024 con margen blanco)
+      if (typeof window.QRCode !== "undefined" && typeof window.QRCode.toCanvas === "function") {
+        window.QRCode.toCanvas(
+          canvasQR,
+          enlaceFinal,
+          {
+            width: 1024,
+            margin: 4,
+            errorCorrectionLevel: "M",
+            color: {
+              dark: "#000000",
+              light: "#ffffff"
+            }
+          },
+          (error) => {
+            if (error) {
+              canvasQR.style.display = "none";
+              estadoQR.textContent = "No se pudo dibujar el QR (el enlace puede ser muy largo). Copia el enlace de abajo:";
+            } else {
+              canvasQR.style.display = "block";
+              estadoQR.textContent = "QR generado en alta resolución (1024×1024 px). Listo para descargar e imprimir.";
+            }
+          }
+        );
+      } else {
+        // Respaldo si el CDN no cargó (por ejemplo, sin internet)
+        canvasQR.style.display = "none";
+        estadoQR.textContent = "No se pudo cargar la librería de QR (revisa tu conexión). Puedes copiar el enlace de abajo:";
+      }
+    }
+
+    function inicializarEditor() {
+      document.body.classList.add("modo-editor-activo");
+      panelEditor.classList.remove("oculto");
+      etiquetaPreview.classList.remove("oculto");
+
+      datosActuales = cargarDeLocalStorage();
+      llenarFormulario(datosActuales);
+      renderizarTarjeta(datosActuales);
+
+      // Escuchar cambios en campos de texto
+      [inNombre, inTelefono, inFrase, inCorreo, inAvatarTexto, inAvatarUrl, inFondoUrl, inAudioUrl].forEach((input) => {
+        input.addEventListener("input", leerFormulario);
+      });
+
+      // Subir foto de avatar local (vista previa instantánea)
+      fileAvatar.addEventListener("change", (e) => {
+        const archivo = e.target.files && e.target.files[0];
+        if (!archivo) return;
+        if (previewLocalAvatar) URL.revokeObjectURL(previewLocalAvatar);
+        previewLocalAvatar = URL.createObjectURL(archivo);
+        renderizarTarjeta(datosActuales);
+        mostrarToast("Foto cargada en vista previa");
+      });
+
+      btnQuitarAvatar.addEventListener("click", () => {
+        if (previewLocalAvatar) URL.revokeObjectURL(previewLocalAvatar);
+        previewLocalAvatar = "";
+        fileAvatar.value = "";
+        inAvatarUrl.value = "";
+        leerFormulario();
+      });
+
+      // Subir imagen de fondo local (vista previa instantánea)
+      fileFondo.addEventListener("change", (e) => {
+        const archivo = e.target.files && e.target.files[0];
+        if (!archivo) return;
+        if (previewLocalFondo) URL.revokeObjectURL(previewLocalFondo);
+        previewLocalFondo = URL.createObjectURL(archivo);
+        renderizarTarjeta(datosActuales);
+        mostrarToast("Fondo cargado en vista previa");
+      });
+
+      btnQuitarFondo.addEventListener("click", () => {
+        if (previewLocalFondo) URL.revokeObjectURL(previewLocalFondo);
+        previewLocalFondo = "";
+        fileFondo.value = "";
+        inFondoUrl.value = "";
+        leerFormulario();
+      });
+
+      // Subir audio/canción local (vista previa instantánea)
+      fileAudio.addEventListener("change", (e) => {
+        const archivo = e.target.files && e.target.files[0];
+        if (!archivo) return;
+        if (previewLocalAudio) URL.revokeObjectURL(previewLocalAudio);
+        previewLocalAudio = URL.createObjectURL(archivo);
+        renderizarTarjeta(datosActuales);
+        mostrarToast("Canción cargada en vista previa");
+      });
+
+      btnQuitarAudio.addEventListener("click", () => {
+        if (previewLocalAudio) URL.revokeObjectURL(previewLocalAudio);
+        previewLocalAudio = "";
+        fileAudio.value = "";
+        inAudioUrl.value = "";
+        leerFormulario();
+      });
+
+      // Agregar nuevo enlace
+      btnAgregarEnlace.addEventListener("click", () => {
+        datosActuales.enlaces.push({ texto: "Nuevo enlace", url: "https://" });
+        guardarEnLocalStorage();
+        renderizarListaEnlacesEditor();
+        renderizarTarjeta(datosActuales);
+      });
+
+      // Botón generar QR
+      btnGenerarQR.addEventListener("click", generarCodigoQR);
+
+      // Descargar QR en PNG 1024x1024
+      btnDescargarQR.addEventListener("click", () => {
+        if (canvasQR.style.display === "none") {
+          mostrarToast("Primero genera un código QR válido");
+          return;
+        }
+        const enlaceDescarga = document.createElement("a");
+        enlaceDescarga.download = "mi-tarjeta-qr.png";
+        enlaceDescarga.href = canvasQR.toDataURL("image/png");
+        document.body.appendChild(enlaceDescarga);
+        enlaceDescarga.click();
+        document.body.removeChild(enlaceDescarga);
+        mostrarToast("Descargando QR en PNG...");
+      });
+
+      // Copiar enlace generado
+      btnCopiarEnlaceEditor.addEventListener("click", () => {
+        const enlace = ultimoEnlaceGenerado || construirEnlaceFinal();
+        copiarAlPortapapeles(enlace);
+      });
+
+      // Probar tarjeta en nueva pestaña (modo visualización)
+      btnProbarTarjeta.addEventListener("click", () => {
+        const enlace = ultimoEnlaceGenerado || construirEnlaceFinal();
+        window.open(enlace, "_blank", "noopener");
+      });
+    }
+
+    // ==============================
+    // LÓGICA DEL MODO VISUALIZACIÓN
+    // ==============================
+    function inicializarVisualizacion() {
+      // Quitar estructura de 2 columnas para centrar solo la tarjeta
+      layoutEditor.style.display = "block";
+      panelEditor.remove();
+      etiquetaPreview.remove();
+
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#d=") && hash.length > 3) {
+        try {
+          datosActuales = decodificarDatosUrl(hash.slice(3));
+        } catch (e) {
+          datosActuales = clonarObjeto(CONFIG);
+        }
+      } else {
+        datosActuales = clonarObjeto(CONFIG);
+      }
+
+      renderizarTarjeta(datosActuales);
+    }
+
+    // Arranque
+    if (esModoEditor) {
+      inicializarEditor();
+    } else {
+      inicializarVisualizacion();
+    }
+  </script>
+</body>
+</html>
